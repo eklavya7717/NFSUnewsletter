@@ -69,6 +69,31 @@ wireless), or the module exposes markers CarLink doesn't know yet (report them v
 
 ---
 
+## Step 0.6 — Special case: "Android Bluetooth reports connections that are not real"
+
+If Diagnostics / a wireless CarPlay attempt shows:
+
+> *"This head unit's Android Bluetooth reports a connection, but nothing reaches the iPhone: even a
+> connection to a service that does not exist succeeds. Bluetooth here is handled by the maker's own
+> module, which apps cannot use, so wireless CarPlay cannot work on this head unit. Try a USB
+> connection."* (`bluetooth_connections_not_real`, DiPlay engine)
+
+…then CarLink has **confirmed your Android Bluetooth is fake/phantom** (a connect to a non-existent
+service "succeeds" in ~2 ms) **but did not find a module channel it knows** (nothing on `:3152`, no
+`/dev/rf_serial` etc., no recognized props). The probe therefore classifies the stereo `NONE`, so the
+module toggle never appears, and the engine falls back to "use USB".
+
+**This is the hardest case:** the real Bluetooth is a separate module, but CarLink can't reach it yet.
+- **Working solution now:** USB cable → full CarPlay.
+- **To get wireless:** confirm over ADB whether a module channel actually exists (Step 1 commands). If
+  one does but CarLink missed it, it's a detection fix (often a permissions/root issue reading `/dev`).
+  If none of the known channels exist, the module uses a proprietary channel CarbitLink reaches some
+  other way → capture how CarbitLink does it (Step 3) and report to CarLink. Also check whether the
+  **stock CarbitLink app** does wireless CarPlay at all on this unit; if it can't, the hardware likely
+  can't, and USB is the ceiling.
+
+---
+
 ## Step 1 — Identify your module type (decides which route runs)
 
 CarLink classifies the stereo as `ZLINK_DAEMON`, `FYT_MODULE`, `ZJ_SOCKET`, or `EXTERNAL_UNKNOWN`.
